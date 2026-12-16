@@ -1,0 +1,1 @@
+<?php require_once __DIR__.'/../lib.php';$id=(int)($_GET['id']??0);if($id&&guru_question($id)){q('DELETE FROM questions WHERE id=?','i',$id);$_SESSION['flash']='Soal berhasil dihapus.';}go('guru/soal/index.php');

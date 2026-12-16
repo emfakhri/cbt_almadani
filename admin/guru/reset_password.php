@@ -1,0 +1,1 @@
+<?php require_once __DIR__.'/../../includes/app.php';require_role('admin');$id=(int)($_GET['id']??0);$r=one('SELECT user_id FROM teachers WHERE id=?','i',$id);if($r)q('UPDATE users SET password=? WHERE id=?','si',password_hash('password',PASSWORD_DEFAULT),$r['user_id']);$_SESSION['flash']='Password direset: password';go('admin/guru/index.php');

@@ -1,0 +1,1 @@
+<?php require_once __DIR__.'/../../includes/app.php';require_role('admin');$id=(int)($_GET['id']??0);q('DELETE FROM subjects WHERE id=?','i',$id);$_SESSION['flash']='Data dihapus.';go('admin/mapel/index.php');

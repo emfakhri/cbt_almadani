@@ -1,0 +1,1 @@
+.sidebar a{text-decoration:none}.sidebar a:hover{background:rgba(255,255,255,.12);border-radius:6px}.content{background:#f8f9fc}.card{border-radius:10px}@media(max-width:768px){.sidebar{width:190px!important;flex-basis:190px!important}.content{padding:12px!important}}

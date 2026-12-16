@@ -1,0 +1,1 @@
+<?php require_once __DIR__.'/../lib.php';$id=(int)($_GET['id']??0);$exam=guru_exam($id);if(!$exam)go('guru/nilai/index.php');q("UPDATE grades SET status='dibatalkan' WHERE exam_id=? AND status='terkirim'",'i',$id);$_SESSION['flash']='Status kirim nilai berhasil dibatalkan.';go('guru/nilai/detail.php?id='.$id);

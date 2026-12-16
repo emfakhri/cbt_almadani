@@ -1,0 +1,1 @@
+</div><script src='<?=BASE_URL?>assets/vendor/jquery/jquery.min.js'></script><script src='<?=BASE_URL?>assets/vendor/bootstrap/js/bootstrap.bundle.min.js'></script><script src='<?=BASE_URL?>assets/js/sb-admin-2.js'></script></body></html>

@@ -1,0 +1,1 @@
+<?php require_once __DIR__.'/../../includes/app.php';require_role('admin');layout_start('Laporan','admin');echo '<div class="card shadow p-4"><h2>Laporan</h2><p>Gunakan menu laporan dan cetak dari modul ujian/nilai.</p></div>';layout_end();

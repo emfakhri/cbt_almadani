@@ -1,0 +1,1 @@
+<?php require_once __DIR__.'/../../includes/app.php';require_role('admin');$id=(int)($_GET['id']??0);$r=one('SELECT user_id FROM students WHERE id=?','i',$id);if($r)q('DELETE FROM users WHERE id=?','i',$r['user_id']);$_SESSION['flash']='Data dihapus.';go('admin/siswa/index.php');

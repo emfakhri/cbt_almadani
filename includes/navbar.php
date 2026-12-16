@@ -1,0 +1,1 @@
+<nav class='navbar navbar-light bg-white shadow-sm mb-4'><span class='font-weight-bold text-success'><?=htmlspecialchars($page_title??APP_NAME)?></span><div><span class='mr-3'><?=htmlspecialchars($_SESSION['username']??'User')?></span><a class='btn btn-sm btn-outline-danger' href='<?=BASE_URL?>logout.php'>Keluar</a></div></nav>

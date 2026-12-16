@@ -1,0 +1,1 @@
+<?php require_once __DIR__.'/../../includes/app.php';table_page('admin','Mapel','subjects',['kode_mapel'=>'Kode','nama_mapel'=>'Nama Mapel','keterangan'=>'Keterangan','status'=>'Status'],'admin/mapel/tambah.php','admin/mapel/edit.php','admin/mapel/hapus.php');

@@ -1,0 +1,1 @@
+<?php require_once __DIR__.'/../includes/app.php';require_role('siswa');layout_start('Ujian Selesai','siswa');flash();echo '<div class="alert alert-success"><h4>Ujian selesai</h4><p>Jawaban Anda sudah tersimpan.</p><a class="btn btn-primary" href="'.url('siswa/dashboard.php').'">Kembali</a></div>';layout_end();

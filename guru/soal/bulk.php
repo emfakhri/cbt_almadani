@@ -1,0 +1,42 @@
+<?php
+require_once __DIR__.'/../lib.php';
+$classes=guru_classes(); $subjects=guru_subjects();
+layout_start('Buat Banyak Soal','guru'); flash();
+?>
+<style>
+.bulk-toolbar{position:sticky;top:0;z-index:10;background:#fff;border:1px solid #e3e6f0;border-radius:8px;padding:14px;margin-bottom:18px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.question-card{border:1px solid #e3e6f0;border-radius:10px;margin-bottom:16px;overflow:hidden}
+.question-head{background:#f8f9fc;padding:10px 14px;font-weight:700}
+.question-body{padding:16px}
+.option-row{border:1px solid #e3e6f0;border-radius:8px;padding:10px;margin-bottom:8px}
+.progress-wrap{display:none;margin-top:12px}
+.type-help{font-size:.82rem;color:#6c757d}
+</style>
+<div class="d-flex justify-content-between mb-3"><div><h2 class="mb-1">Buat Banyak Soal</h2><div class="text-muted small">Isi sampai 50 soal sekaligus. <strong>Setiap nomor dapat memiliki tipe soal yang berbeda.</strong></div></div><div><a class="btn btn-secondary mr-1" href="<?=url('guru/soal/index.php')?>">Kembali</a></div></div>
+<form method="post" action="<?=url('guru/soal/proses.php')?>" id="bulkForm">
+<input type="hidden" name="mode" value="bulk">
+<div class="bulk-toolbar">
+ <div class="row">
+  <div class="col-md-3 form-group mb-md-0"><label>Mata Pelajaran *</label><select name="subject_id" id="subject_id" class="form-control" required><option value="">- pilih -</option><?php foreach($subjects as $s): ?><option value="<?=$s['id']?>"><?=e($s['kode_mapel'].' - '.$s['nama_mapel'])?></option><?php endforeach; ?></select></div>
+  <div class="col-md-3 form-group mb-md-0"><label>Kelas *</label><select name="class_id" id="class_id" class="form-control" required><option value="">- pilih -</option><?php foreach($classes as $c): ?><option value="<?=$c['id']?>"><?=e($c['tingkat'].' - '.$c['nama_kelas'])?></option><?php endforeach; ?></select></div>
+  <div class="col-md-3 form-group mb-md-0"><label>Tipe Awal Soal</label><select id="defaultType" class="form-control"><option value="pilihan_ganda">Pilihan Ganda</option><option value="pilihan_ganda_kompleks">Pilihan Ganda Kompleks</option><option value="menjodohkan">Menjodohkan</option><option value="benar_salah">Benar / Salah</option><option value="isian">Isian</option></select></div>
+  <div class="col-md-3 form-group mb-md-0"><label>Jumlah Soal *</label><select id="count" class="form-control"><option value="10">10 Soal</option><option value="20">20 Soal</option><option value="30">30 Soal</option><option value="40">40 Soal</option><option value="50">50 Soal</option></select></div>
+ </div>
+ <div class="d-flex align-items-center flex-wrap"><button type="button" class="btn btn-primary mr-2" id="generate"><i class="fas fa-sync-alt"></i> Tampilkan Soal</button><span class="small text-muted">Tipe Awal hanya untuk mengisi pilihan awal. Setelah soal muncul, <strong>tipe setiap nomor bisa diubah sendiri</strong>.</span></div>
+ <div class="progress-wrap" id="progressWrap"><div class="progress"><div class="progress-bar" id="progressBar" style="width:0%">0%</div></div></div>
+</div>
+<div id="questions"></div>
+<div class="card shadow" id="saveCard" style="display:none"><div class="card-body"><div class="alert alert-info mb-3"><strong>Siap disimpan.</strong> Setiap nomor boleh memiliki tipe berbeda. Pastikan pertanyaan dan kunci jawaban masing-masing nomor sudah diisi.</div><button type="submit" class="btn btn-success btn-lg" id="saveBtn"><i class="fas fa-save"></i> Simpan Semua Soal</button> <a class="btn btn-secondary btn-lg" href="<?=url('guru/soal/index.php')?>">Batal</a></div></div>
+</form>
+<script>
+const qs=document.getElementById('questions'), defaultTypeEl=document.getElementById('defaultType'), countEl=document.getElementById('count'), saveCard=document.getElementById('saveCard');
+const typeLabels={pilihan_ganda:'Pilihan Ganda',pilihan_ganda_kompleks:'Pilihan Ganda Kompleks',menjodohkan:'Menjodohkan',benar_salah:'Benar / Salah',isian:'Isian'};
+function optionHtml(i){let h='<div class="form-group"><label class="font-weight-bold">Pilihan Jawaban</label><div class="small text-muted mb-2">Centang jawaban yang benar. Pilihan Ganda = tepat 1 benar; Pilihan Ganda Kompleks = boleh lebih dari 1 benar.</div>';for(let j=0;j<4;j++){let l=String.fromCharCode(65+j);h+=`<div class="option-row"><div class="input-group"><div class="input-group-prepend"><span class="input-group-text">${l}</span></div><input class="form-control" name="option_text[${i}][]" placeholder="Teks pilihan ${l}" required><div class="input-group-append"><span class="input-group-text"><input type="checkbox" name="correct[${i}][]" value="${j}"> Benar</span></div></div></div>`}return h+'</div>'}
+function typeHtml(i,t){if(t==='pilihan_ganda'||t==='pilihan_ganda_kompleks')return optionHtml(i);if(t==='benar_salah')return `<div class="form-group"><label class="font-weight-bold">Jawaban *</label><div class="form-check"><input class="form-check-input" type="radio" name="correct_single[${i}]" value="0" required><label class="form-check-label">Benar</label></div><div class="form-check"><input class="form-check-input" type="radio" name="correct_single[${i}]" value="1" required><label class="form-check-label">Salah</label></div></div>`;if(t==='menjodohkan'){let h='<div class="form-group"><label class="font-weight-bold">Pasangan</label><div class="small text-muted mb-2">Isi pernyataan kiri dan pasangan/kunci di kanan.</div>';for(let j=0;j<5;j++)h+=`<div class="row option-row"><div class="col-md-6"><input class="form-control" name="match_left[${i}][]" placeholder="Pernyataan kiri ${j+1}"></div><div class="col-md-6"><input class="form-control" name="match_right[${i}][]" placeholder="Pasangan yang benar"></div></div>`;return h+'</div>'}return `<div class="form-group"><label class="font-weight-bold">Kunci Jawaban *</label><input class="form-control" name="answer_keys[${i}]" placeholder="Contoh: Jakarta | DKI Jakarta" required><div class="small text-muted mt-2">Jika ada beberapa jawaban benar, pisahkan dengan tanda |.</div></div>`}
+function cardHtml(i,t){return `<div class="question-card" data-index="${i}"><div class="question-head d-flex justify-content-between align-items-center"><span>Soal Nomor ${i+1}</span><span class="badge badge-secondary type-badge">${typeLabels[t]}</span></div><div class="question-body"><div class="row"><div class="col-md-9 form-group"><label>Pertanyaan *</label><textarea class="form-control" name="question_text[]" rows="4" required placeholder="Tulis pertanyaan nomor ${i+1}..."></textarea></div><div class="col-md-3"><div class="form-group"><label>Tipe Soal *</label><select class="form-control question-type" name="type[]" data-index="${i}" required>${Object.entries(typeLabels).map(([v,l])=>`<option value="${v}" ${v===t?'selected':''}>${l}</option>`).join('')}</select><div class="type-help mt-1">Tipe dapat berbeda untuk setiap nomor.</div></div><div class="form-group"><label>Skor *</label><input type="number" name="score[]" min="0" step="0.01" class="form-control" value="1" required></div><div class="form-group"><label>Status</label><select name="status[]" class="form-control"><option value="aktif">Aktif</option><option value="draft">Draft</option><option value="nonaktif">Nonaktif</option></select></div></div></div><div class="type-fields">${typeHtml(i,t)}</div><div class="form-group mb-0"><label>Pembahasan (opsional)</label><textarea name="explanation[]" class="form-control" rows="2" placeholder="Pembahasan nomor ${i+1} (opsional)"></textarea></div></div></div>`}
+function bindTypeChanges(){document.querySelectorAll('.question-type').forEach(sel=>sel.addEventListener('change',function(){const card=this.closest('.question-card'),i=this.dataset.index,t=this.value;card.querySelector('.type-badge').textContent=typeLabels[t];card.querySelector('.type-fields').innerHTML=typeHtml(i,t);}));}
+function generate(){const n=parseInt(countEl.value,10);const t=defaultTypeEl.value;let h='';for(let i=0;i<n;i++)h+=cardHtml(i,t);qs.innerHTML=h;bindTypeChanges();saveCard.style.display='block';window.scrollTo({top:0,behavior:'smooth'})}
+document.getElementById('generate').addEventListener('click',()=>{if(qs.children.length&&!confirm('Membuat ulang jumlah soal akan menghapus seluruh isian yang sekarang. Lanjutkan?'))return;generate()});
+const form=document.getElementById('bulkForm');form.addEventListener('submit',function(e){const btn=document.getElementById('saveBtn');btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Menyimpan semua soal...';});
+</script>
+<?php layout_end(); ?>

@@ -1,0 +1,1 @@
+<?php require_once __DIR__.'/../lib.php';$id=(int)($_GET['id']??0);$exam=guru_exam($id);if(!$exam)go('guru/nilai/index.php');recalculate_exam($id);q("UPDATE grades SET status='terkirim',submitted_at=NOW() WHERE exam_id=? AND status IN('draft','dibatalkan')",'i',$id);$_SESSION['flash']='Nilai berhasil dikirim ke admin.';go('guru/nilai/detail.php?id='.$id);

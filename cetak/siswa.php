@@ -1,0 +1,1 @@
+<?php require_once __DIR__.'/../includes/app.php';require_role('admin');layout_start('Cetak','admin');echo '<div class="card shadow p-4"><h2>Dokumen Cetak</h2><button class="btn btn-success" onclick="window.print()">Cetak</button></div>';layout_end();
